@@ -1,0 +1,40 @@
+name: Build ASXAR
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fayl tekshiruvi
+        run: |
+          test -f build.gradle || (echo "build.gradle yo'q" && exit 1)
+          test -f src/main/java/dev/asxar/AsxarClient.java || (echo "AsxarClient.java yo'q" && exit 1)
+          echo "Hammasi joyida"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+
+      - run: gradle build --stacktrace
+
+      - run: ls -lah build/libs/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asxar-jar
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
